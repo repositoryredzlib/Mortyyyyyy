@@ -1,0 +1,597 @@
+pcall(function()
+    -- Sistema de mudança de corpo
+    local args = {
+        [1] = {
+            [1] = 91654410699460, -- Torso
+            [2] = 129170429950606, -- Perna Esquerda 
+            [3] = 111665579705633, -- Perna Direita 
+            [4] = 73416103182989, -- Braço Direito
+            [5] = 133449266680853, -- Braço Esquerdo 
+            [6] = 119428651739439,
+        }
+    }
+    
+    game:GetService("ReplicatedStorage").Remotes.ChangeCharacterBody:InvokeServer(unpack(args))
+
+    -- Serviços
+    local Players = game:GetService("Players")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    local UserInputService = game:GetService("UserInputService")
+    local StarterGui = game:GetService("StarterGui")
+    local RunService = game:GetService("RunService")
+    local Workspace = game:GetService("Workspace")
+    local Lighting = game:GetService("Lighting")
+    local TextChatService = game:GetService("TextChatService")
+
+    local LocalPlayer = Players.LocalPlayer
+    local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+    if not Humanoid then return end
+
+    -- Sistema de roupas e acessórios
+    local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+    local WearRemote = Remotes:WaitForChild("Wear")
+    local WearShirtRemote = Remotes:WaitForChild("WearShirt")
+    local WearPantsRemote = Remotes:WaitForChild("WearPants")
+
+    local Desc = Humanoid:GetAppliedDescription()
+    for _, accessory in ipairs(Desc:GetAccessories(true)) do
+        if accessory.AssetId then
+            WearRemote:InvokeServer(accessory.AssetId)
+        end
+    end
+
+    local accessoriesToWear = {17182249366, 0, 0, 0}
+    for _, id in ipairs(accessoriesToWear) do
+        pcall(function()
+            WearRemote:InvokeServer(id)
+        end)
+    end
+
+    local shirtsToWear = {}
+    local pantsToWear = {}
+    for _, id in ipairs(shirtsToWear) do
+        WearShirtRemote:InvokeServer(id)
+    end
+    for _, id in ipairs(pantsToWear) do
+        WearPantsRemote:InvokeServer(id)
+    end
+
+    -- Sistema de Bug Player
+    local buggedPlayers = {}
+    local bugConnections = {}
+
+    local function bugPlayer(targetPlayer)
+        local Remote = ReplicatedStorage:FindFirstChild("RE") and ReplicatedStorage.RE:FindFirstChild("1Gu1n")
+        if not Remote then return end
+        if not targetPlayer or not targetPlayer.Character then return end
+        
+        local playerName = targetPlayer.Name
+        if buggedPlayers[playerName] then
+            -- SE JÁ ESTÁ BUGADO: DESBUGA
+            if bugConnections[playerName] then
+                bugConnections[playerName]:Disconnect()
+                bugConnections[playerName] = nil
+            end
+            buggedPlayers[playerName] = nil
+            return false
+        end
+        
+        -- SE NÃO ESTÁ BUGADO: BUGA
+        buggedPlayers[playerName] = true
+        bugConnections[playerName] = RunService.Stepped:Connect(function()
+            local target = Players:FindFirstChild(playerName)
+            if not target or not target.Character or not target.Character:FindFirstChild("HumanoidRootPart") then
+                if bugConnections[playerName] then
+                    bugConnections[playerName]:Disconnect()
+                    bugConnections[playerName] = nil
+                end
+                buggedPlayers[playerName] = nil
+                return
+            end
+            
+            local crazyVector = Vector3.new(
+                math.random(1e10000, 1e10000),
+                math.random(1e10000, 1e10000),
+                math.random(1e10000, 1e10000)
+            )
+            
+            local args = {
+                [1] = target.Character.HumanoidRootPart,
+                [2] = target.Character.HumanoidRootPart,
+                [3] = crazyVector,
+                [4] = target.Character.HumanoidRootPart.Position,
+                [5] = LocalPlayer.Backpack:FindFirstChild("Assault") and LocalPlayer.Backpack.Assault.GunScript_Local:FindFirstChild("MuzzleEffect"),
+                [6] = LocalPlayer.Backpack:FindFirstChild("Assault") and LocalPlayer.Backpack.Assault.GunScript_Local:FindFirstChild("HitEffect"),
+                [7] = 3000,
+                [8] = 3000,
+                [9] = { [1] = false },
+                [10] = {
+                    [1] = 10000,
+                    [2] = Vector3.new(3000, 3000, 3000),
+                    [3] = BrickColor.new(29),
+                    [4] = 0.05,
+                    [5] = Enum.Material.SmoothPlastic,
+                    [6] = 0.05
+                },
+                [11] = true,
+                [12] = false
+            }
+            
+            Remote:FireServer(unpack(args))
+        end)
+        return true
+    end
+
+    -- Sistema de Expansão Dogger
+    local cancelExpansion = false
+    local expansionSound = nil
+    local expansionModel = nil
+    local originalSky = nil
+
+    -- Tool para ativar expansão
+    local startTool = Instance.new("Tool")
+    startTool.Name = "Ativar Expansão Dogger"
+    startTool.RequiresHandle = false
+    startTool.TextureId = "rbxassetid://18828750242"
+    startTool.Parent = LocalPlayer.Backpack
+
+    startTool.Activated:Connect(function()
+        cancelExpansion = false
+
+        -- Enviar mensagem no chat
+        if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+            TextChatService.TextChannels.RBXGeneral:SendAsync(
+                "hi\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\r\rServer: Evil Morty Decidiu Acabar com o Servidor"
+            )
+        else
+            print("Cowboy chorou no banho F")
+        end
+
+        -- Função para ativar o domínio
+        local function ativarDominio()
+            local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+            local hrp = char:WaitForChild("HumanoidRootPart")
+
+            local dominio = Instance.new("Model", workspace)
+            dominio.Name = "InfiniteVoid"
+            expansionModel = dominio
+
+            local esfera = Instance.new("Part", dominio)
+            esfera.Name = "EsferaDominio"
+            esfera.Size = Vector3.new(0, 0, 0)
+            esfera.Position = hrp.Position
+            esfera.Material = Enum.Material.Neon
+            esfera.BrickColor = BrickColor.new("Really black")
+            esfera.Anchored = true
+            esfera.CanCollide = false
+
+            local som = Instance.new("Sound", esfera)
+            som.SoundId = "rbxassetid://0"
+            som.Volume = 2
+            som.Looped = true
+            som:Play()
+            expansionSound = som
+
+            -- Alterar o céu
+            originalSky = Lighting:FindFirstChildOfClass("Sky")
+            if originalSky then
+                originalSky.Parent = nil
+            end
+
+            local newSky = Instance.new("Sky", Lighting)
+            newSky.SkyboxBk = "rbxassetid://18828750242"
+            newSky.SkyboxDn = "rbxassetid://18828750242"
+            newSky.SkyboxFt = "rbxassetid://18828750242"
+            newSky.SkyboxLf = "rbxassetid://18828750242"
+            newSky.SkyboxRt = "rbxassetid://18828750242"
+            newSky.SkyboxUp = "rbxassetid://18828750242"
+        end
+
+        ativarDominio()
+
+        -- Sistema de áudio
+        local selectedAudioID = 0
+
+        task.spawn(function()
+            while not cancelExpansion do
+                local remote = ReplicatedStorage:FindFirstChild("RE") and ReplicatedStorage.RE:FindFirstChild("1Gu1nSound1s")
+                if remote then
+                    remote:FireServer(workspace, selectedAudioID, 1)
+                end
+
+                local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                if root then
+                    local sound = Instance.new("Sound")
+                    sound.SoundId = "rbxassetid://" .. selectedAudioID
+                    sound.Volume = 1
+                    sound.Looped = false
+                    sound.Parent = root
+                    sound:Play()
+                    sound.Ended:Connect(function() sound:Destroy() end)
+                    task.wait(sound.TimeLength + 0.1)
+                else
+                    break
+                end
+            end
+        end)
+
+        -- Sistema de ataque automático
+        local RE = ReplicatedStorage:WaitForChild("RE")
+        local ClearEvent = RE:FindFirstChild("1Clea1rTool1s")
+        local ToolEvent = RE:FindFirstChild("1Too1l")
+        local FireEvent = RE:FindFirstChild("1Gu1n")
+
+        local function clearAllTools()
+            if ClearEvent then ClearEvent:FireServer("ClearAllTools") end
+        end
+        
+        local function getAssault()
+            if ToolEvent then ToolEvent:InvokeServer("PickingTools","Assault") end
+        end
+        
+        local function hasAssault() 
+            return LocalPlayer.Backpack:FindFirstChild("Assault") ~= nil 
+        end
+        
+        local function fireAtPart(targetPart)
+            local gunScript = LocalPlayer.Backpack:FindFirstChild("Assault") and LocalPlayer.Backpack.Assault:FindFirstChild("GunScript_Local")
+            if not gunScript or not targetPart then return end
+            local args = {
+                targetPart,
+                targetPart,
+                Vector3.new(-1e19,-2e18,2e16),
+                targetPart.Position,
+                gunScript:FindFirstChild("MuzzleEffect"),
+                gunScript:FindFirstChild("HitEffect"),
+                0,
+                0,
+                {false},
+                {25,Vector3.new(100,100,100),BrickColor.new(29),0.25,Enum.Material.SmoothPlastic,0.25},
+                true,
+                false
+            }
+            FireEvent:FireServer(unpack(args))
+        end
+        
+        local function fireAtAllPlayers(times)
+            for i=1,times do
+                if cancelExpansion then break end
+                for _,p in ipairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                        fireAtPart(p.Character.HumanoidRootPart)
+                        task.wait(0.1)
+                    end
+                end
+            end
+        end
+
+        -- Loop de ataque
+        task.spawn(function()
+            while not cancelExpansion do
+                clearAllTools()
+                getAssault()
+                repeat task.wait(0.2) until hasAssault() or cancelExpansion
+                if not cancelExpansion then 
+                    fireAtAllPlayers(3) 
+                    task.wait(1) 
+                end
+            end
+        end)
+    end)
+
+    -- Tool para parar expansão
+    local stopTool = Instance.new("Tool")
+    stopTool.Name = "Parar Ataque do Cowboy"
+    stopTool.RequiresHandle = false
+    stopTool.TextureId = "rbxassetid://18828750242"
+    stopTool.Parent = LocalPlayer.Backpack
+
+    stopTool.Activated:Connect(function()
+        cancelExpansion = true
+
+        -- Parar e remover som
+        if expansionSound then
+            expansionSound:Stop()
+            expansionSound:Destroy()
+            expansionSound = nil
+        end
+
+        -- Remover modelo de expansão
+        if expansionModel and expansionModel.Parent then
+            expansionModel:Destroy()
+            expansionModel = nil
+        end
+
+        -- Restaurar céu original
+        local currentSky = Lighting:FindFirstChildOfClass("Sky")
+        if currentSky then currentSky:Destroy() end
+
+        if originalSky then
+            originalSky.Parent = Lighting
+            originalSky = nil
+        end
+
+        -- Mensagem de confirmação
+        if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+            TextChatService.TextChannels.RBXGeneral:SendAsync("Evil Morty Decidiu poupar o Servidor")
+        else
+            print("Ataque do Cowboy Parado")
+        end
+    end)
+
+    -- Sistema de Portal Gun
+    local mouse = LocalPlayer:GetMouse()
+    local portalA = nil
+    local portalB = nil
+    local placingA = true
+    local cooldown = {}
+    local TELEPORT_DELAY = 1
+    local currentPortalGun = nil
+
+    -- Função para limpar portais
+    local function clearPortals()
+        if portalA then
+            portalA:Destroy()
+            portalA = nil
+        end
+        if portalB then
+            portalB:Destroy()
+            portalB = nil
+        end
+        placingA = true
+    end
+
+    -- Função para criar a Portal Gun com modelo 3D
+    local function make_portal_gun_and_GUI()
+        local portal_gun = Instance.new("Tool")
+        portal_gun.Name = "Portal Gun"
+        portal_gun.RequiresHandle = true
+        portal_gun.TextureId = "rbxassetid://129272014196140"
+
+        -- Criar Handle da arma
+        local Handle = Instance.new("Part")
+        Handle.Name = "Handle"
+        Handle.Parent = portal_gun
+        Handle.Color = Color3.fromRGB(231, 231, 236)
+        Handle.Material = Enum.Material.Plastic
+        Handle.Size = Vector3.new(1.045, 0.453, 0.453)
+        Handle.Position = Vector3.new(-10.028, 4.312, 19.112)
+        Handle.Orientation = Vector3.new(0, -180, 107.64)
+        Handle.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+        Handle.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+        Handle.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+        Handle.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+        Handle.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+        Handle.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+
+        -- Union (indicador de cor do portal)
+        local Union = Instance.new("Part")
+        Union.Color = Color3.fromRGB(255, 215, 0) -- Dourado
+        Union.Material = Enum.Material.Neon
+        Union.Transparency = 0.45
+        Union.Name = "Union"
+        Union.Size = Vector3.new(0.304, 0.476, 0.302)
+        Union.Position = Vector3.new(-8.972, 5.269, 19.079)
+        Union.Orientation = Vector3.new(0, 180, -3.64)
+        Union.Parent = portal_gun
+
+        local part1 = Instance.new("Part")
+        part1.Name = "part1"
+        part1.Color = Color3.fromRGB(17, 17, 17)
+        part1.Material = Enum.Material.Plastic
+        part1.Size = Vector3.new(0.2, 0.24, 0.99)
+        part1.Position = Vector3.new(-8.716, 4.926, 19.111)
+        part1.Orientation = Vector3.new(0, 180, -3.64)
+        part1.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+        part1.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+        part1.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+        part1.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+        part1.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+        part1.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+        part1.Parent = portal_gun
+
+        local part2 = Instance.new("Part")
+        part2.Name = "part2"
+        part2.Color = Color3.fromRGB(231, 231, 236)
+        part2.Material = Enum.Material.Plastic
+        part2.Size = Vector3.new(1.04, 0.3, 0.48)
+        part2.Position = Vector3.new(-9.874, 4.855, 19.095)
+        part2.Orientation = Vector3.new(-0.02, 90, 0)
+        part2.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+        part2.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+        part2.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+        part2.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+        part2.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+        part2.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+        part2.Shape = Enum.PartType.Cylinder
+        part2.Parent = portal_gun
+
+        local part3 = Instance.new("Part")
+        part3.Name = "part3"
+        part3.Color = Color3.fromRGB(17, 17, 17)
+        part3.Material = Enum.Material.Plastic
+        part3.Size = Vector3.new(0.2, 0.47, 0.45)
+        part3.Position = Vector3.new(-8.939, 4.948, 19.086)
+        part3.Orientation = Vector3.new(3.47, -90, -90)
+        part3.Shape = Enum.PartType.Cylinder
+        part3.Parent = portal_gun
+
+        local part12 = Instance.new("Part")
+        part12.Name = "part12"
+        part12.Color = Color3.fromRGB(231, 231, 236)
+        part12.Material = Enum.Material.Plastic
+        part12.Size = Vector3.new(1.31, 0.27, 1.03)
+        part12.Position = Vector3.new(-9.279, 4.886, 19.101)
+        part12.Orientation = Vector3.new(0, 180, -3.64)
+        part12.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+        part12.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+        part12.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+        part12.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+        part12.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+        part12.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+        part12.Parent = portal_gun
+
+        -- Configurações da arma
+        portal_gun.GripForward = Vector3.new(0, 0, -1)
+        portal_gun.GripPos = Vector3.new(0, -0.2, 0)
+        portal_gun.GripRight = Vector3.new(0, 0, -1)
+        portal_gun.GripUp = Vector3.new(1, 0.015, 0)
+
+        -- Som do portal
+        local portal_sound = Instance.new("Sound")
+        portal_sound.Parent = Handle
+        portal_sound.SoundId = "rbxassetid://1013378689"
+        portal_sound.Volume = 2.5
+
+        -- Função para soldar partes
+        local function Weld(x, y)
+            local W = Instance.new("Weld")
+            W.Part0 = x
+            W.Part1 = y
+            local CJ = CFrame.new(x.Position)
+            local C0 = x.CFrame:inverse() * CJ
+            local C1 = y.CFrame:inverse() * CJ
+            W.C0 = C0
+            W.C1 = C1
+            W.Parent = x
+        end
+
+        -- Soldar todas as partes ao Handle
+        for i, v in pairs(portal_gun:GetChildren()) do
+            if v:IsA("Part") and v ~= Handle then
+                Weld(v, Handle)
+            end
+        end
+
+        portal_gun.Parent = LocalPlayer:WaitForChild("Backpack")
+
+        -- Função para criar portal
+        local function createPortal(position, color, isPortalA)
+            local portal = Instance.new("Part")
+            portal.Size = Vector3.new(6, 8, 0.2)
+            portal.Anchored = true
+            portal.CanCollide = false
+            portal.Position = position
+            portal.Transparency = 1
+            portal.Material = Enum.Material.Neon
+            portal.Name = isPortalA and "Portal_A" or "Portal_B"
+            portal.Parent = Workspace
+
+            -- Adicionar decals
+            local decal1 = Instance.new("Decal")
+            decal1.Face = Enum.NormalId.Front
+            decal1.Texture = "rbxassetid://113507022653376"
+            decal1.Parent = portal
+
+            local decal2 = Instance.new("Decal")
+            decal2.Face = Enum.NormalId.Back
+            decal2.Texture = "rbxassetid://113507022653376"
+            decal2.Parent = portal
+
+            -- Luz do portal
+            local light = Instance.new("PointLight")
+            light.Parent = portal
+            light.Brightness = 7.12
+            light.Color = Color3.fromRGB(255, 215, 0)
+            light.Range = 9
+
+            return portal
+        end
+
+        -- Função para teleportar objetos
+        local function teleportObject(part, destination)
+            local root = part:IsA("Model") and part.PrimaryPart or part
+            if part:IsA("Model") then
+                if not part.PrimaryPart then
+                    local primary = part:FindFirstChild("HumanoidRootPart") or part:FindFirstChildWhichIsA("BasePart")
+                    if primary then 
+                        part.PrimaryPart = primary 
+                    end
+                end
+                if part.PrimaryPart then
+                    part:SetPrimaryPartCFrame(destination.CFrame + Vector3.new(0, 3, 0))
+                end
+            elseif part:IsA("BasePart") and not part.Anchored and part.AssemblyRootPart then
+                part.AssemblyRootPart.CFrame = destination.CFrame + Vector3.new(0, 3, 0)
+            end
+        end
+
+        -- Função para conectar portais
+        local function connectPortals(fromPortal, toPortal)
+            fromPortal.Touched:Connect(function(hit)
+                local obj = hit:IsDescendantOf(Workspace) and hit or nil
+                if not obj or not toPortal then return end
+
+                local root = obj
+                if obj:IsA("BasePart") and obj.AssemblyRootPart then
+                    root = obj.AssemblyRootPart
+                elseif obj:IsA("BasePart") and obj.Parent:IsA("Model") then
+                    root = obj.Parent
+                end
+
+                if cooldown[root] and tick() - cooldown[root] < TELEPORT_DELAY then return end
+                cooldown[root] = tick()
+
+                teleportObject(root, toPortal)
+            end)
+        end
+
+        -- Evento para quando a ferramenta é equipada
+        portal_gun.Equipped:Connect(function()
+            currentPortalGun = portal_gun
+        end)
+
+        -- Evento para quando a ferramenta é desequipada
+        portal_gun.Unequipped:Connect(function()
+            clearPortals()
+            currentPortalGun = nil
+        end)
+
+        -- Usar a ferramenta para posicionar os portais
+        portal_gun.Activated:Connect(function()
+            if currentPortalGun ~= portal_gun then return end
+            
+            local target = mouse.Hit
+            if not target then return end
+            local pos = target.Position + Vector3.new(0, 4, 0)
+
+            portal_sound:Play()
+
+            if placingA then
+                if portalA then portalA:Destroy() end
+                portalA = createPortal(pos, Color3.fromRGB(255, 215, 0), true)
+                Union.Color = Color3.fromRGB(255, 215, 0) -- Dourado para Portal A
+            else
+                if portalB then portalB:Destroy() end
+                portalB = createPortal(pos, Color3.fromRGB(255, 215, 0), false)
+                Union.Color = Color3.fromRGB(255, 215, 0) -- Dourado para Portal B
+            end
+
+            placingA = not placingA
+
+            if portalA and portalB then
+                connectPortals(portalA, portalB)
+                connectPortals(portalB, portalA)
+            end
+        end)
+
+        return portal_gun
+    end
+
+    -- Criar a portal gun
+    make_portal_gun_and_GUI()
+
+    -- Sistema de respawn
+    while true do
+        wait(0.1)
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") and LocalPlayer.Character.Humanoid.Health == 0 then
+            while LocalPlayer.Character.Humanoid.Health == 0 do
+                wait(0.1)
+            end
+            wait(2)
+            clearPortals() -- Limpar portais ao respawnar
+            make_portal_gun_and_GUI()
+        end
+    end
+end)
